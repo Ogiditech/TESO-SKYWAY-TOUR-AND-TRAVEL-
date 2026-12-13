@@ -1,0 +1,1583 @@
+{
+  "generatedAt": "2026-12-13T13:24:51.016Z",
+  "latest": {
+    "startedAt": "2026-12-13T13:20:30.688Z",
+    "finishedAt": "2026-12-13T13:24:51.013Z",
+    "durationMs": 260325,
+    "suiteDurationMs": 166927,
+    "node": "v24.19.0",
+    "platform": "win32 10.0.26300",
+    "rules": [
+      {
+        "id": "rule1",
+        "title": "Never sell the same unit twice, never more than stock",
+        "files": [
+          "tests/rule1.oversell.test.js",
+          "scripts/loadtest/holiday-sale.js"
+        ],
+        "statement": "Never sell the same flight seat, hotel room-night, rental car or cruise cabin to two travellers, and never sell more than the supplier has, even when thousands book at the same second.",
+        "status": "PASS",
+        "whatTestDid": "1,000 buyers fire basket → hold → checkout over HTTP at the same moment against the last 50 flight seats, 20 hotel rooms (multi-night, overlapping stays), 10 cars (overlapping days) and 5 cruise cabins, using the real product modules, real basket/checkout and the real payments provider; then a second run with real supplier behaviour (0–3 s delay, 5% failures). Proof from each product testkit (soldCounts) plus SQL GROUP BY … HAVING COUNT(*) > 1 on seats, cabins, trip items, supplier refs and gateway captures.",
+        "measured": "Sold 50/50 seats, max 20/20 rooms per night, max 10/10 cars per day, 5/5 cabins; duplicates 0; 97 checkouts completed, each charged exactly once; 903 buyers refused SOLD_OUT; double charges 0. Real-supplier run (300 buyers): 97 completed, 0 failed (charged 0), oversold 0. Load test: oversold 0, double charges 0. (4/4 tests passed)",
+        "evidence": {
+          "buyers": 1000,
+          "seats sold": "50/50",
+          "max room-nights": "20/20",
+          "max cars/day": "10/10",
+          "cabins sold": "5/5",
+          "oversold units": 0,
+          "double charges": 0,
+          "sale wall time": "3.02 s",
+          "real-supplier completed": 97,
+          "load-test oversold": 0
+        },
+        "at": "2026-12-13T13:21:21.886Z",
+        "tests": [
+          {
+            "name": "holiday sale: 1,000 concurrent buyers vs last 50 seats, 20 rooms, 10 cars, 5 cabins → nothing sold twice, nothing oversold",
+            "status": "pass",
+            "durationMs": 13305
+          },
+          {
+            "name": "double-tapped \"add to basket\" holds one unit only (clientRequestId)",
+            "status": "pass",
+            "durationMs": 13
+          },
+          {
+            "name": "expired holds are not counted as stock (a cabin held past 15 min can be sold to the next traveller)",
+            "status": "pass",
+            "durationMs": 12
+          },
+          {
+            "name": "holiday sale with REAL supplier behaviour (0–3 s delay, 5% failures), 300 buyers → still no oversell, failures charge nothing",
+            "status": "pass",
+            "durationMs": 17192
+          }
+        ]
+      },
+      {
+        "id": "rule2",
+        "title": "Charge every basket exactly once; confirm first; release or refund",
+        "files": [
+          "tests/rule2.payment.test.js",
+          "tests/core.smoke.test.js"
+        ],
+        "statement": "Charge every trip basket exactly once. Confirm every item with its supplier before charging. If any item fails, release every hold and charge nothing, or let the traveller keep the rest. If payment works but a booking fails, refund that item automatically.",
+        "status": "PASS",
+        "whatTestDid": "Double tap: 20 parallel checkouts with the same Idempotency-Key and 20 with different keys on one basket. Kill the payment service before and in the middle of a basket (setDown), make the gateway unreachable (failNext) and drop the response after a capture (dropNextResponse). Kill a hotel supplier during confirm via POST /api/suppliers/:name/fault with release_all, keep_rest and ask (+ keep / cancel decisions). Inject a late failure after payment and check the automatic refund. Verify the double-entry ledger balances.",
+        "measured": "Same key: 1 checkout / 1 charge from 20 taps; different keys: 1 charge. Payment down / killed mid-basket: charged 0, all holds released. Dropped response: completed, 1 capture. release_all: charged 0; keep_rest: charged 2403.41 AED = confirmed items only; ask → keep charged once, cancel charged 0. Post-charge failure refunded 1389.30 AED automatically. Ledger balanced: yes (7 entries). (14/14 tests passed)",
+        "evidence": {
+          "same-key charges": 1,
+          "different-key charges": 1,
+          "charged while payments down": 0,
+          "auto refund status": "succeeded",
+          "ledger entries": 7,
+          "load-test double charges": 0
+        },
+        "at": "2026-12-13T13:21:53.911Z",
+        "tests": [
+          {
+            "name": "checkout charges exactly once (same key replay + parallel double tap)",
+            "status": "pass",
+            "durationMs": 151
+          },
+          {
+            "name": "partial failure with release_all: nothing charged, every hold released",
+            "status": "pass",
+            "durationMs": 519
+          },
+          {
+            "name": "payment outage: suppliers confirmed then cancelled, nothing charged",
+            "status": "pass",
+            "durationMs": 101
+          },
+          {
+            "name": "double tap: 20 parallel checkouts with the SAME Idempotency-Key → one checkout, one charge",
+            "status": "pass",
+            "durationMs": 7754
+          },
+          {
+            "name": "double tap: 20 parallel checkouts with DIFFERENT keys on the same basket → one charge, others 409",
+            "status": "pass",
+            "durationMs": 322
+          },
+          {
+            "name": "payment service killed (down) → nothing charged, confirmed supplier bookings cancelled, every hold released",
+            "status": "pass",
+            "durationMs": 262
+          },
+          {
+            "name": "payment service killed MID-basket (while suppliers confirm) → nothing charged, holds released",
+            "status": "pass",
+            "durationMs": 833
+          },
+          {
+            "name": "gateway unreachable (failNext) → failed, charged 0; dropped response after capture → recovered, charged exactly once",
+            "status": "pass",
+            "durationMs": 718
+          },
+          {
+            "name": "supplier killed during confirm + release_all → nothing charged, every hold released, confirmed items cancelled",
+            "status": "pass",
+            "durationMs": 667
+          },
+          {
+            "name": "supplier killed during confirm + keep_rest → charged once for the confirmed items only, failed item released",
+            "status": "pass",
+            "durationMs": 814
+          },
+          {
+            "name": "supplier killed during confirm + ask → awaiting decision with nothing charged; keep → charged once; cancel → charged 0, released",
+            "status": "pass",
+            "durationMs": 1457
+          },
+          {
+            "name": "every supplier killed → all items fail, nothing charged",
+            "status": "pass",
+            "durationMs": 714
+          },
+          {
+            "name": "payment succeeds but a later booking step fails → that item is cancelled and refunded automatically",
+            "status": "pass",
+            "durationMs": 420
+          },
+          {
+            "name": "ledger balances after every scenario (double entry; clearing = captures − refunds)",
+            "status": "pass",
+            "durationMs": 1
+          }
+        ]
+      },
+      {
+        "id": "rule3",
+        "title": "Fast in a holiday sale (results < 3 s)",
+        "files": [
+          "tests/rule3.search.test.js",
+          "scripts/loadtest/holiday-sale.js"
+        ],
+        "statement": "10,000 people searching and 1,000 people booking in the same minute, with search results on screen within 3 seconds even when a supplier is slow.",
+        "status": "PASS",
+        "whatTestDid": "Per product, one supplier slowed to 4 s (above the 3 s budget): the search must answer within 3 s marked partial, cache it, and merge the late answer. All suppliers down/hanging → still a 200 within 3 s. 40 identical concurrent searches → one supplier call each (coalescing). 800 searches with real supplier delay 0–3 s + 5% failures and one supplier slowed by 3 s. Bots get 429. Then the holiday-sale load test: 10,000 searches + 1,000 bookings in 60 s on an isolated server with real supplier behaviour and one supplier slowed to 3 s.",
+        "measured": "Slow supplier: answered in max 2.61 s (partial), cached repeat 28 ms; mini sale p95 2.68 s, p99 2.89 s over 800 searches. Load test: 10000 searches p50 13 ms, p95 1.27 s, p99 2.59 s, 0 errors; 1000 bookings (98 completed) within 50.00 s. (5/5 tests passed)",
+        "evidence": {
+          "slow-supplier max": "2.61 s",
+          "mini-sale p95": "2.68 s",
+          "mini-sale errors": 0,
+          "load p95": "1.27 s",
+          "load p99": "2.59 s",
+          "searches": 10000,
+          "bookings": 1000
+        },
+        "at": "2026-12-13T13:24:30.348Z",
+        "tests": [
+          {
+            "name": "one supplier per product slowed to 4 s → results within 3 s with partial:true; late answers merged into the cache",
+            "status": "pass",
+            "durationMs": 17049
+          },
+          {
+            "name": "every supplier of a product down or hanging → still a 200 answer within 3 s (empty, partial)",
+            "status": "pass",
+            "durationMs": 2527
+          },
+          {
+            "name": "request coalescing: 40 identical concurrent searches → each supplier asked once",
+            "status": "pass",
+            "durationMs": 1860
+          },
+          {
+            "name": "mini holiday sale: 800 searches (100 in flight), REAL supplier delay 0–3 s + 5% failures, one supplier slowed by 3 s → p95 < 3 s",
+            "status": "pass",
+            "durationMs": 5591
+          },
+          {
+            "name": "search is rate-limited per client (bots/scrapers get 429 + Retry-After)",
+            "status": "pass",
+            "durationMs": 973
+          }
+        ]
+      },
+      {
+        "id": "rule4",
+        "title": "Rebook or refund with an in-app alert within 1 minute",
+        "files": [
+          "tests/rule4.disruption.test.js",
+          "scripts/loadtest/flight-cancel-demo.js"
+        ],
+        "statement": "When a supplier cancels or changes a booking, rebook the traveller on the best same-or-better alternative, or offer a one-tap full refund, and show an in-app alert within 1 minute.",
+        "status": "PASS",
+        "whatTestDid": "A full 180-passenger flight (families of 1–5) where every booking also has a linked hotel and a linked car is cancelled through POST /api/disruptions (ops). Wait for completion, then check every affected item has an outcome (rebooked | refund_offered | needs_human), every traveller has an in-app alert (also received live over SSE), max(notified_at − created_at) < 60 s from the DB, families kept together, linked hotel/car dates shifted with the flight. Repeated with real supplier behaviour; plus hotel overbooked, car branch with no car, cruise cancelled, cruise itinerary changed (+ one-tap refund) and a flight delay.",
+        "measured": "180 passengers / 64 bookings: 64 rebooked, 0 refund offered, 0 need a person; 64 alerts, slowest 830 ms; 64 linked hotel+car pairs shifted; families split 0. Hotel overbook → rebooked, car no-stock → rebooked (compact), cruise cancel → rebooked, cruise change → refund_offered. Demo run: 180 passengers, slowest alert 1.28 s, 64/64 linked items shifted. (7/7 tests passed)",
+        "evidence": {
+          "passengers": 180,
+          "rebooked": 64,
+          "refund offered": 0,
+          "needs human": 0,
+          "slowest alert": "830 ms",
+          "real-supplier slowest alert": "2.38 s",
+          "linked shifted": 64,
+          "demo slowest alert": "1.28 s"
+        },
+        "at": "2026-12-13T13:22:47.473Z",
+        "tests": [
+          {
+            "name": "cancel a FULL 180-passenger flight (families) with linked hotels and cars → every item rebooked/refund/needs_human, alert < 60 s, linked dates shifted",
+            "status": "pass",
+            "durationMs": 18426
+          },
+          {
+            "name": "REAL supplier behaviour (0–3 s delay, 5% failures): cancel a 60-passenger flight with linked hotels/cars → all answered < 60 s",
+            "status": "pass",
+            "durationMs": 2964
+          },
+          {
+            "name": "hotel overbooked → guest moved to a same-or-better hotel nearby at no extra cost (or full refund offered), alert < 60 s",
+            "status": "pass",
+            "durationMs": 454
+          },
+          {
+            "name": "car branch has no car → free upgrade to the next group (or refund), alert < 60 s",
+            "status": "pass",
+            "durationMs": 316
+          },
+          {
+            "name": "cruise sailing cancelled → moved to the alternative sailing in same-or-better cabin (or refund), alert < 60 s",
+            "status": "pass",
+            "durationMs": 344
+          },
+          {
+            "name": "cruise itinerary changed → alert + one-tap full refund works (money returned once)",
+            "status": "pass",
+            "durationMs": 545
+          },
+          {
+            "name": "flight retimed (change with delay) → booking kept/rebooked, linked car shifted, alert < 60 s",
+            "status": "pass",
+            "durationMs": 301
+          }
+        ]
+      },
+      {
+        "id": "rule5",
+        "title": "Passport, licence and card details kept safe",
+        "files": [
+          "tests/rule5.pii.test.js"
+        ],
+        "statement": "Encrypted, never in logs, and visible only to people who need them.",
+        "status": "PASS",
+        "whatTestDid": "Journeys with known passport, licence and card numbers (incl. failing validation, bad cards, PII in URLs, malformed JSON, log probes); then every column of every SQLite table, the raw DB + WAL bytes, data/logs/*.log and captured stdout/stderr are scanned for the plaintext. RBAC: traveller A vs B, anonymous, consultant (audited in sec_audit), finance, ops. 2-step login and brute-force lockout.",
+        "measured": "DB: 59 tables / 3802345 cells → 0 hits; DB+WAL bytes 73095320 → 0 hits; logs → 0 hits; 6 error responses → 0 echoes. A→B PII 403, consultant 200 (audited), finance 403. (10/10 tests passed)",
+        "evidence": {
+          "DB hits": 0,
+          "WAL/DB byte hits": 0,
+          "log hits": 0,
+          "error echoes": 0,
+          "A→B status": 403,
+          "finance status": 403
+        },
+        "at": "2026-12-13T13:23:17.281Z",
+        "tests": [
+          {
+            "name": "stored traveller passport and licence numbers are AES-GCM envelopes; card numbers never stored (token + last4 only)",
+            "status": "pass",
+            "durationMs": 15699
+          },
+          {
+            "name": "scan EVERY column of EVERY table in the SQLite DB for plaintext passport / licence / card numbers → none",
+            "status": "pass",
+            "durationMs": 10240
+          },
+          {
+            "name": "scan the raw DB file and WAL bytes → no plaintext PII",
+            "status": "pass",
+            "durationMs": 856
+          },
+          {
+            "name": "scan data/logs/*.log and captured stdout/stderr → no plaintext PII",
+            "status": "pass",
+            "durationMs": 3
+          },
+          {
+            "name": "error responses never echo PII",
+            "status": "pass",
+            "durationMs": 1
+          },
+          {
+            "name": "traveller A cannot read traveller B's trip or PII (403/404); B can read own",
+            "status": "pass",
+            "durationMs": 29
+          },
+          {
+            "name": "consultant can read traveller PII and the view is audited in sec_audit; finance cannot read passports",
+            "status": "pass",
+            "durationMs": 23
+          },
+          {
+            "name": "notifications, receipts and PDFs for the traveller contain no card or passport numbers",
+            "status": "pass",
+            "durationMs": 14
+          },
+          {
+            "name": "2-step login: password alone never yields a session; wrong code rejected; account locks after repeated failures",
+            "status": "pass",
+            "durationMs": 1855
+          },
+          {
+            "name": "the project's live logs (data/logs/*.log of the dev server) contain no card numbers (Luhn-valid 15/16-digit PANs)",
+            "status": "pass",
+            "durationMs": 3
+          }
+        ]
+      }
+    ],
+    "tests": [
+      {
+        "file": "tests/core.smoke.test.js",
+        "name": "server boots and reports health",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 164
+      },
+      {
+        "file": "tests/core.smoke.test.js",
+        "name": "basket hold + totals (fee + 5% VAT on fee)",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 132
+      },
+      {
+        "file": "tests/core.smoke.test.js",
+        "name": "checkout charges exactly once (same key replay + parallel double tap)",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 151
+      },
+      {
+        "file": "tests/core.smoke.test.js",
+        "name": "partial failure with release_all: nothing charged, every hold released",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 519
+      },
+      {
+        "file": "tests/core.smoke.test.js",
+        "name": "payment outage: suppliers confirmed then cancelled, nothing charged",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 101
+      },
+      {
+        "file": "tests/core.smoke.test.js",
+        "name": "oversell impossible: 10 parallel holds on capacity 1",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 113
+      },
+      {
+        "file": "tests/core.smoke.test.js",
+        "name": "disruption → refund offer + in-app alert, one-tap refund",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 60
+      },
+      {
+        "file": "tests/core.smoke.test.js",
+        "name": "logs contain no plaintext passport or card numbers",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 102
+      },
+      {
+        "file": "tests/core.smoke.test.js",
+        "name": "per-module seed ledger records every seeded module",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 1
+      },
+      {
+        "file": "tests/core.smoke.test.js",
+        "name": "deposit item: markup stored, balance scheduled once, cancelled on traveller cancel; recordPayment",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 50
+      },
+      {
+        "file": "tests/core.smoke.test.js",
+        "name": "shiftLinked follows links both ways with start/end deltas; updateHelp",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 2
+      },
+      {
+        "file": "tests/e2e.change.test.js",
+        "name": "Standard fare: quote shows fee + VAT; double-tapped change charges the fee once and moves the linked hotel",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 10615
+      },
+      {
+        "file": "tests/e2e.change.test.js",
+        "name": "Basic fare cannot be changed online (409) and nothing is charged",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 251
+      },
+      {
+        "file": "tests/e2e.change.test.js",
+        "name": "Flex fare changes free; a car moves free; a cruise is refused (consultant)",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 971
+      },
+      {
+        "file": "tests/e2e.change.test.js",
+        "name": "fee is refunded when the move is impossible (product refuses the new dates)",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 645
+      },
+      {
+        "file": "tests/e2e.journeys.test.js",
+        "name": "phone: per-product journeys (flights, hotels, cars, cruises) + mixed trip",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 10885
+      },
+      {
+        "file": "tests/e2e.journeys.test.js",
+        "name": "desktop: per-product journeys (flights, hotels, cars, cruises) + mixed trip",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 3613
+      },
+      {
+        "file": "tests/e2e.journeys.test.js",
+        "name": "cancel after a change fee refunds correctly in every currency (no stuck \"cancelling\" item)",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 3098
+      },
+      {
+        "file": "tests/e2e.journeys.test.js",
+        "name": "one-tap refund after a supplier cancellation (journey continues in My Trips)",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 880
+      },
+      {
+        "file": "tests/e2e.journeys.test.js",
+        "name": "SPA pages / , /ops/ , /report/ load; every referenced JS/CSS asset is served (200) and every JS file parses",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 1940
+      },
+      {
+        "file": "tests/rule1.oversell.test.js",
+        "name": "holiday sale: 1,000 concurrent buyers vs last 50 seats, 20 rooms, 10 cars, 5 cabins → nothing sold twice, nothing oversold",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 13305
+      },
+      {
+        "file": "tests/rule1.oversell.test.js",
+        "name": "double-tapped \"add to basket\" holds one unit only (clientRequestId)",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 13
+      },
+      {
+        "file": "tests/rule1.oversell.test.js",
+        "name": "expired holds are not counted as stock (a cabin held past 15 min can be sold to the next traveller)",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 12
+      },
+      {
+        "file": "tests/rule1.oversell.test.js",
+        "name": "holiday sale with REAL supplier behaviour (0–3 s delay, 5% failures), 300 buyers → still no oversell, failures charge nothing",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 17192
+      },
+      {
+        "file": "tests/rule2.payment.test.js",
+        "name": "double tap: 20 parallel checkouts with the SAME Idempotency-Key → one checkout, one charge",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 7754
+      },
+      {
+        "file": "tests/rule2.payment.test.js",
+        "name": "double tap: 20 parallel checkouts with DIFFERENT keys on the same basket → one charge, others 409",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 322
+      },
+      {
+        "file": "tests/rule2.payment.test.js",
+        "name": "payment service killed (down) → nothing charged, confirmed supplier bookings cancelled, every hold released",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 262
+      },
+      {
+        "file": "tests/rule2.payment.test.js",
+        "name": "payment service killed MID-basket (while suppliers confirm) → nothing charged, holds released",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 833
+      },
+      {
+        "file": "tests/rule2.payment.test.js",
+        "name": "gateway unreachable (failNext) → failed, charged 0; dropped response after capture → recovered, charged exactly once",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 718
+      },
+      {
+        "file": "tests/rule2.payment.test.js",
+        "name": "supplier killed during confirm + release_all → nothing charged, every hold released, confirmed items cancelled",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 667
+      },
+      {
+        "file": "tests/rule2.payment.test.js",
+        "name": "supplier killed during confirm + keep_rest → charged once for the confirmed items only, failed item released",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 814
+      },
+      {
+        "file": "tests/rule2.payment.test.js",
+        "name": "supplier killed during confirm + ask → awaiting decision with nothing charged; keep → charged once; cancel → charged 0, released",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 1457
+      },
+      {
+        "file": "tests/rule2.payment.test.js",
+        "name": "every supplier killed → all items fail, nothing charged",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 714
+      },
+      {
+        "file": "tests/rule2.payment.test.js",
+        "name": "payment succeeds but a later booking step fails → that item is cancelled and refunded automatically",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 420
+      },
+      {
+        "file": "tests/rule2.payment.test.js",
+        "name": "ledger balances after every scenario (double entry; clearing = captures − refunds)",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 1
+      },
+      {
+        "file": "tests/rule3.search.test.js",
+        "name": "one supplier per product slowed to 4 s → results within 3 s with partial:true; late answers merged into the cache",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 17049
+      },
+      {
+        "file": "tests/rule3.search.test.js",
+        "name": "every supplier of a product down or hanging → still a 200 answer within 3 s (empty, partial)",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 2527
+      },
+      {
+        "file": "tests/rule3.search.test.js",
+        "name": "request coalescing: 40 identical concurrent searches → each supplier asked once",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 1860
+      },
+      {
+        "file": "tests/rule3.search.test.js",
+        "name": "mini holiday sale: 800 searches (100 in flight), REAL supplier delay 0–3 s + 5% failures, one supplier slowed by 3 s → p95 < 3 s",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 5591
+      },
+      {
+        "file": "tests/rule3.search.test.js",
+        "name": "search is rate-limited per client (bots/scrapers get 429 + Retry-After)",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 973
+      },
+      {
+        "file": "tests/rule4.disruption.test.js",
+        "name": "cancel a FULL 180-passenger flight (families) with linked hotels and cars → every item rebooked/refund/needs_human, alert < 60 s, linked dates shifted",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 18426
+      },
+      {
+        "file": "tests/rule4.disruption.test.js",
+        "name": "REAL supplier behaviour (0–3 s delay, 5% failures): cancel a 60-passenger flight with linked hotels/cars → all answered < 60 s",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 2964
+      },
+      {
+        "file": "tests/rule4.disruption.test.js",
+        "name": "hotel overbooked → guest moved to a same-or-better hotel nearby at no extra cost (or full refund offered), alert < 60 s",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 454
+      },
+      {
+        "file": "tests/rule4.disruption.test.js",
+        "name": "car branch has no car → free upgrade to the next group (or refund), alert < 60 s",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 316
+      },
+      {
+        "file": "tests/rule4.disruption.test.js",
+        "name": "cruise sailing cancelled → moved to the alternative sailing in same-or-better cabin (or refund), alert < 60 s",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 344
+      },
+      {
+        "file": "tests/rule4.disruption.test.js",
+        "name": "cruise itinerary changed → alert + one-tap full refund works (money returned once)",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 545
+      },
+      {
+        "file": "tests/rule4.disruption.test.js",
+        "name": "flight retimed (change with delay) → booking kept/rebooked, linked car shifted, alert < 60 s",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 301
+      },
+      {
+        "file": "tests/rule5.pii.test.js",
+        "name": "stored traveller passport and licence numbers are AES-GCM envelopes; card numbers never stored (token + last4 only)",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 15699
+      },
+      {
+        "file": "tests/rule5.pii.test.js",
+        "name": "scan EVERY column of EVERY table in the SQLite DB for plaintext passport / licence / card numbers → none",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 10240
+      },
+      {
+        "file": "tests/rule5.pii.test.js",
+        "name": "scan the raw DB file and WAL bytes → no plaintext PII",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 856
+      },
+      {
+        "file": "tests/rule5.pii.test.js",
+        "name": "scan data/logs/*.log and captured stdout/stderr → no plaintext PII",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 3
+      },
+      {
+        "file": "tests/rule5.pii.test.js",
+        "name": "error responses never echo PII",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 1
+      },
+      {
+        "file": "tests/rule5.pii.test.js",
+        "name": "traveller A cannot read traveller B's trip or PII (403/404); B can read own",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 29
+      },
+      {
+        "file": "tests/rule5.pii.test.js",
+        "name": "consultant can read traveller PII and the view is audited in sec_audit; finance cannot read passports",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 23
+      },
+      {
+        "file": "tests/rule5.pii.test.js",
+        "name": "notifications, receipts and PDFs for the traveller contain no card or passport numbers",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 14
+      },
+      {
+        "file": "tests/rule5.pii.test.js",
+        "name": "2-step login: password alone never yields a session; wrong code rejected; account locks after repeated failures",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 1855
+      },
+      {
+        "file": "tests/rule5.pii.test.js",
+        "name": "the project's live logs (data/logs/*.log of the dev server) contain no card numbers (Luhn-valid 15/16-digit PANs)",
+        "nesting": 0,
+        "status": "pass",
+        "durationMs": 3
+      }
+    ],
+    "metrics": {
+      "e2e.journeys": {
+        "rule": "e2e",
+        "name": "journeys",
+        "at": "2026-12-13T13:21:07.732Z",
+        "journeys": [
+          {
+            "profile": "phone",
+            "products": "flights",
+            "steps": [
+              "tokenize",
+              "basket",
+              "search+hold:flights",
+              "basket-view",
+              "checkout",
+              "sse",
+              "itinerary",
+              "receipt-pdf",
+              "change",
+              "cancel:flights:refunded"
+            ],
+            "tripRef": "7YYN68",
+            "ok": true
+          },
+          {
+            "profile": "phone",
+            "products": "hotels",
+            "steps": [
+              "tokenize",
+              "basket",
+              "search+hold:hotels",
+              "basket-view",
+              "checkout",
+              "sse",
+              "itinerary",
+              "receipt-pdf",
+              "change",
+              "cancel:hotels:refunded"
+            ],
+            "tripRef": "TA3RRT",
+            "ok": true
+          },
+          {
+            "profile": "phone",
+            "products": "cars",
+            "steps": [
+              "tokenize",
+              "basket",
+              "search+hold:cars",
+              "basket-view",
+              "checkout",
+              "sse",
+              "itinerary",
+              "receipt-pdf",
+              "change",
+              "cancel:cars:refunded"
+            ],
+            "tripRef": "4XUZ7B",
+            "ok": true
+          },
+          {
+            "profile": "phone",
+            "products": "cruises",
+            "steps": [
+              "tokenize",
+              "basket",
+              "search+hold:cruises",
+              "basket-view",
+              "checkout",
+              "sse",
+              "itinerary",
+              "receipt-pdf",
+              "change",
+              "cancel:cruises:refunded"
+            ],
+            "tripRef": "U7PNGJ",
+            "ok": true
+          },
+          {
+            "profile": "phone",
+            "products": "flights+hotels+cars+cruises",
+            "steps": [
+              "tokenize",
+              "basket",
+              "search+hold:flights",
+              "search+hold:hotels",
+              "search+hold:cars",
+              "search+hold:cruises",
+              "basket-view",
+              "checkout",
+              "sse",
+              "itinerary",
+              "receipt-pdf",
+              "change",
+              "cancel:cruises:refunded"
+            ],
+            "tripRef": "5TWV7W",
+            "ok": true
+          },
+          {
+            "profile": "desktop",
+            "products": "flights",
+            "steps": [
+              "tokenize",
+              "basket",
+              "search+hold:flights",
+              "basket-view",
+              "checkout",
+              "sse",
+              "itinerary",
+              "receipt-pdf",
+              "change",
+              "cancel:flights:refunded"
+            ],
+            "tripRef": "9U9ZR6",
+            "ok": true
+          },
+          {
+            "profile": "desktop",
+            "products": "hotels",
+            "steps": [
+              "tokenize",
+              "basket",
+              "search+hold:hotels",
+              "basket-view",
+              "checkout",
+              "sse",
+              "itinerary",
+              "receipt-pdf",
+              "change",
+              "cancel:hotels:refunded"
+            ],
+            "tripRef": "VYRVVC",
+            "ok": true
+          },
+          {
+            "profile": "desktop",
+            "products": "cars",
+            "steps": [
+              "tokenize",
+              "basket",
+              "search+hold:cars",
+              "basket-view",
+              "checkout",
+              "sse",
+              "itinerary",
+              "receipt-pdf",
+              "change",
+              "cancel:cars:refunded"
+            ],
+            "tripRef": "KEMMPB",
+            "ok": true
+          },
+          {
+            "profile": "desktop",
+            "products": "cruises",
+            "steps": [
+              "tokenize",
+              "basket",
+              "search+hold:cruises",
+              "basket-view",
+              "checkout",
+              "sse",
+              "itinerary",
+              "receipt-pdf",
+              "change",
+              "cancel:cruises:refunded"
+            ],
+            "tripRef": "CUHM2V",
+            "ok": true
+          },
+          {
+            "profile": "desktop",
+            "products": "flights+hotels+cars+cruises",
+            "steps": [
+              "tokenize",
+              "basket",
+              "search+hold:flights",
+              "search+hold:hotels",
+              "search+hold:cars",
+              "search+hold:cruises",
+              "basket-view",
+              "checkout",
+              "sse",
+              "itinerary",
+              "receipt-pdf",
+              "change",
+              "cancel:cruises:refunded"
+            ],
+            "tripRef": "3YC5UT",
+            "ok": true
+          }
+        ],
+        "cancelAfterChangeFee": [
+          {
+            "currency": "AED",
+            "cancel": 200,
+            "itemStatus": "refunded"
+          },
+          {
+            "currency": "USD",
+            "cancel": 200,
+            "itemStatus": "refunded"
+          },
+          {
+            "currency": "EUR",
+            "cancel": 200,
+            "itemStatus": "refunded"
+          },
+          {
+            "currency": "GBP",
+            "cancel": 200,
+            "itemStatus": "refunded"
+          }
+        ],
+        "assets": [
+          {
+            "page": "/",
+            "count": 12,
+            "bad": []
+          },
+          {
+            "page": "/ops/",
+            "count": 7,
+            "bad": []
+          },
+          {
+            "page": "/report/",
+            "count": 3,
+            "bad": []
+          }
+        ]
+      },
+      "rule1.holiday-sale-1000": {
+        "rule": "rule1",
+        "name": "holiday-sale-1000",
+        "at": "2026-12-13T13:21:21.886Z",
+        "buyers": 1000,
+        "elapsedMs": 3015,
+        "flights": {
+          "stock": 50,
+          "sold": 50,
+          "heldLeft": 0,
+          "duplicates": 0
+        },
+        "hotels": {
+          "stock": 20,
+          "maxSoldPerNight": 20,
+          "nightsChecked": 6,
+          "oversoldNights": 0
+        },
+        "cars": {
+          "stock": 10,
+          "maxSoldPerDay": 10,
+          "daysChecked": 7,
+          "oversoldDays": 0
+        },
+        "cruises": {
+          "stock": 5,
+          "sold": 5,
+          "duplicates": 0
+        },
+        "checkouts": {
+          "completed": 97,
+          "failed": 0,
+          "holdsRefused": 903,
+          "otherErrors": 0,
+          "doubleCharges": 0
+        },
+        "completedByProduct": {
+          "flights": 50,
+          "hotels": 30,
+          "cars": 12,
+          "cruises": 5
+        },
+        "supplier": "delay 0 / failure 0"
+      },
+      "rule1.holiday-sale-real-300": {
+        "rule": "rule1",
+        "name": "holiday-sale-real-300",
+        "at": "2026-12-13T13:21:38.806Z",
+        "buyers": 300,
+        "elapsedMs": 8192,
+        "flights": {
+          "stock": 50,
+          "sold": 50,
+          "heldLeft": 0,
+          "duplicates": 0
+        },
+        "hotels": {
+          "stock": 20,
+          "maxSoldPerNight": 20,
+          "nightsChecked": 6,
+          "oversoldNights": 0
+        },
+        "cars": {
+          "stock": 10,
+          "maxSoldPerDay": 10,
+          "daysChecked": 7,
+          "oversoldDays": 0
+        },
+        "cruises": {
+          "stock": 5,
+          "sold": 5,
+          "duplicates": 0
+        },
+        "checkouts": {
+          "completed": 97,
+          "failed": 0,
+          "holdsRefused": 203,
+          "otherErrors": 0,
+          "doubleCharges": 0
+        },
+        "completedByProduct": {
+          "flights": 50,
+          "hotels": 30,
+          "cars": 12,
+          "cruises": 5
+        },
+        "supplier": "delay 0-3000 ms / failure 5%"
+      },
+      "rule2.payment-cases": {
+        "rule": "rule2",
+        "name": "payment-cases",
+        "at": "2026-12-13T13:21:53.911Z",
+        "sameKey": {
+          "taps": 20,
+          "checkouts": 1,
+          "charges": 1
+        },
+        "differentKeys": {
+          "taps": 20,
+          "completed": 1,
+          "charges": 1
+        },
+        "paymentDown": {
+          "status": "failed",
+          "charges": 0
+        },
+        "paymentKilledMid": {
+          "status": "failed",
+          "charges": 0
+        },
+        "droppedResponse": {
+          "status": "completed",
+          "charges": 1,
+          "refunds": 0
+        },
+        "releaseAll": {
+          "status": "failed",
+          "charges": 0
+        },
+        "keepRest": {
+          "status": "completed",
+          "chargedAedMinor": 240341,
+          "expectedAedMinor": 240341
+        },
+        "ask": {
+          "keep": {
+            "status": "completed",
+            "charges": 1
+          },
+          "cancel": {
+            "status": "failed",
+            "charges": 0
+          }
+        },
+        "postChargeRefund": {
+          "refundAedMinor": 138930,
+          "expected": 138930,
+          "status": "succeeded"
+        },
+        "ledger": {
+          "entries": 7,
+          "capturedMinor": 1858836,
+          "refundedMinor": 138930,
+          "balanced": true
+        }
+      },
+      "rule3.search-mechanism": {
+        "rule": "rule3",
+        "name": "search-mechanism",
+        "at": "2026-12-13T13:22:22.890Z",
+        "slowSupplier": {
+          "flights": {
+            "slowSupplier": "airline-fa",
+            "firstMs": 2584,
+            "cachedMs": 28,
+            "mergedMs": 33,
+            "partialFirst": true,
+            "partialLater": false
+          },
+          "hotels": {
+            "slowSupplier": "meridia-lux-hotels",
+            "firstMs": 2584,
+            "cachedMs": 26,
+            "mergedMs": 32,
+            "partialFirst": true,
+            "partialLater": false
+          },
+          "cars": {
+            "slowSupplier": "cars.desertrose",
+            "firstMs": 2605,
+            "cachedMs": 9,
+            "mergedMs": 32,
+            "partialFirst": true,
+            "partialLater": false
+          },
+          "cruises": {
+            "slowSupplier": "azure-crescent-cruises",
+            "firstMs": 2607,
+            "cachedMs": 7,
+            "mergedMs": 33,
+            "partialFirst": true,
+            "partialLater": false
+          }
+        },
+        "allSuppliersDown": {
+          "cars": {
+            "ms": 34,
+            "results": 0
+          },
+          "flights": {
+            "ms": 2520,
+            "results": 0
+          },
+          "hotels": {
+            "ms": 2522,
+            "results": 0
+          },
+          "cruises": {
+            "ms": 2524,
+            "results": 0
+          }
+        },
+        "coalescing": {
+          "flights": {
+            "requests": 40,
+            "supplierCalls": 5,
+            "suppliers": 5
+          },
+          "hotels": {
+            "requests": 40,
+            "supplierCalls": 4,
+            "suppliers": 4
+          },
+          "cars": {
+            "requests": 40,
+            "supplierCalls": 2,
+            "suppliers": 4
+          },
+          "cruises": {
+            "requests": 40,
+            "supplierCalls": 3,
+            "suppliers": 3
+          }
+        },
+        "miniSale": {
+          "searches": 800,
+          "wallMs": 5581,
+          "p50": 179,
+          "p95": 2683,
+          "p99": 2892,
+          "max": 3035,
+          "errors": 0,
+          "partial": 393
+        },
+        "rateLimit": {
+          "flights": {
+            "limitedAfter": 61,
+            "retryAfter": "38"
+          },
+          "hotels": {
+            "limitedAfter": 61,
+            "retryAfter": "38"
+          },
+          "cars": {
+            "limitedAfter": 121,
+            "retryAfter": "38"
+          },
+          "cruises": {
+            "limitedAfter": 61,
+            "retryAfter": "38"
+          }
+        }
+      },
+      "rule4.disruptions": {
+        "rule": "rule4",
+        "name": "disruptions",
+        "at": "2026-12-13T13:22:47.473Z",
+        "fullFlight": {
+          "passengers": 180,
+          "bookings": 64,
+          "linkedHotels": 64,
+          "linkedCars": 64,
+          "wallMs": 908,
+          "rebooked": 64,
+          "refundOffered": 0,
+          "needsHuman": 0,
+          "notified": 64,
+          "shifted": 64,
+          "families": {
+            "together": 64,
+            "split": 0
+          },
+          "maxNotifyLatencyMs": 830,
+          "minNotifyLatencyMs": 241,
+          "newFlightSold": 180,
+          "sseWatchers": 5
+        },
+        "fullFlightReal": {
+          "passengers": 60,
+          "bookings": 30,
+          "wallMs": 2399,
+          "rebooked": 30,
+          "refundOffered": 0,
+          "needsHuman": 0,
+          "shifted": 30,
+          "families": {
+            "together": 30,
+            "split": 0
+          },
+          "maxNotifyLatencyMs": 2381,
+          "minNotifyLatencyMs": 2152
+        },
+        "hotelOverbook": {
+          "outcome": "rebooked",
+          "latencyMs": 13
+        },
+        "carNoStock": {
+          "outcome": "rebooked",
+          "newGroup": "compact",
+          "latencyMs": 18
+        },
+        "cruiseCancel": {
+          "outcome": "rebooked",
+          "latencyMs": 16
+        },
+        "cruiseChange": {
+          "outcome": "refund_offered",
+          "latencyMs": 10
+        },
+        "flightDelay": {
+          "outcomes": {
+            "affected": 3,
+            "processed": 3,
+            "rebooked": 3,
+            "refundOffered": 0,
+            "needsHuman": 0,
+            "notified": 3,
+            "maxNotifyLatencyMs": 23
+          },
+          "latencyMs": 23
+        }
+      },
+      "rule5.pii": {
+        "rule": "rule5",
+        "name": "pii",
+        "at": "2026-12-13T13:23:17.281Z",
+        "encrypted": {
+          "travellerRows": 3,
+          "tokens": 2
+        },
+        "dbScan": {
+          "tables": 59,
+          "cellsScanned": 3802345,
+          "needles": 8,
+          "hits": 0
+        },
+        "fileScan": {
+          "files": [
+            "skyway.db",
+            "skyway.db-wal"
+          ],
+          "bytes": 73095320,
+          "hits": 0
+        },
+        "logScan": {
+          "files": [
+            "app.log"
+          ],
+          "bytes": 1473,
+          "stdoutBytes": 5072,
+          "hits": 0
+        },
+        "errorEcho": {
+          "errorsChecked": 6,
+          "leaks": 0,
+          "leakPaths": []
+        },
+        "rbac": {
+          "travellerToOther": 403,
+          "travellerToOtherItinerary": 403,
+          "anonymous": 401,
+          "owner": 200
+        },
+        "staff": {
+          "consultant": 200,
+          "audited": true,
+          "finance": 403,
+          "financeItinerary": 200,
+          "opsItinerary": 200
+        },
+        "login": {
+          "passwordOnlySession": false,
+          "wrongCode": 401,
+          "bruteForce": [
+            423,
+            429,
+            429
+          ]
+        },
+        "liveLogScan": {
+          "files": [
+            "app.log"
+          ],
+          "bytes": 78449,
+          "panHits": 0
+        }
+      }
+    },
+    "loadtest": {
+      "at": "2026-12-13T13:24:30.348Z",
+      "supplier": "real behaviour: delay 0–3000 ms, 5% failures",
+      "slowSupplier": "airline-gh +3000 ms",
+      "wallMs": 49999,
+      "allIssuedWithinMs": 49994,
+      "searches": {
+        "total": 10000,
+        "ok": 10000,
+        "errors": 0,
+        "rateLimited": 0,
+        "p50": 13,
+        "p95": 1267,
+        "p99": 2586,
+        "max": 3163,
+        "over3s": 2,
+        "partial": 1463,
+        "maxClientQueueMs": 20,
+        "byProduct": {
+          "flights": {
+            "count": 2500,
+            "p50": 14,
+            "p95": 1638,
+            "p99": 2731
+          },
+          "hotels": {
+            "count": 2500,
+            "p50": 14,
+            "p95": 1268,
+            "p99": 2669
+          },
+          "cars": {
+            "count": 2500,
+            "p50": 12,
+            "p95": 1242,
+            "p99": 1991
+          },
+          "cruises": {
+            "count": 2500,
+            "p50": 10,
+            "p95": 1247,
+            "p99": 2172
+          }
+        }
+      },
+      "bookings": {
+        "total": 1000,
+        "completed": 98,
+        "failed": 0,
+        "soldOut": 902,
+        "holdErrors": 0,
+        "otherErrors": 0,
+        "p50": 2031,
+        "p95": 5337,
+        "holdErrorCodes": []
+      },
+      "proof": {
+        "stock": {
+          "flights": 50,
+          "hotels": 20,
+          "cars": 10,
+          "cruises": 5
+        },
+        "sold": {
+          "flights": 50,
+          "hotelsMaxPerNight": 20,
+          "carsMaxPerDay": 10,
+          "cruises": 5
+        },
+        "oversold": {
+          "flights": 0,
+          "flightDuplicates": 0,
+          "hotelNights": 0,
+          "carDays": 0,
+          "cruises": 0,
+          "cabinDuplicates": 0
+        },
+        "oversoldTotal": 0,
+        "doubleCharges": 0,
+        "chargedWithoutBooking": 0,
+        "completedNoCharge": 0,
+        "checkouts": {
+          "completed": 98
+        }
+      },
+      "oversold": 0,
+      "doubleCharges": 0,
+      "chargedWithoutBooking": 0,
+      "checks": {
+        "search p95 < 3000 ms": true,
+        "no failed searches": true,
+        "all traffic issued within 60 s": true,
+        "oversold = 0": true,
+        "double charges = 0": true,
+        "nobody charged without a booking": true,
+        "no 5xx / network errors on bookings": true
+      },
+      "pass": true
+    },
+    "flightCancel": {
+      "at": "2026-12-13T13:24:50.684Z",
+      "supplier": "real behaviour: delay 0–3000 ms, 5% failures",
+      "flightId": "FA8036-QA-mxlvlhttdd70a956bf89",
+      "passengers": 180,
+      "bookings": 64,
+      "status": "completed",
+      "wallMs": 1331,
+      "affected": 64,
+      "processed": 64,
+      "rebooked": 64,
+      "refundOffered": 0,
+      "needsHuman": 0,
+      "notified": 64,
+      "maxNotifyLatencyMs": 1279,
+      "liveFeedOutcomes": 64,
+      "linkedExpected": 64,
+      "linkedShifted": 64,
+      "linkedMismatched": 0,
+      "travellersAlerted": 64,
+      "travellers": 64,
+      "checks": {
+        "disruption completed": true,
+        "every booking has an outcome": true,
+        "every traveller alerted in-app": true,
+        "slowest alert < 60 s": true,
+        "linked hotels/cars shifted with the flight": true
+      },
+      "pass": true
+    },
+    "summary": {
+      "tests": 57,
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "history": [
+    {
+      "at": "2026-12-13T02:42:12.557Z",
+      "kind": "holiday-sale",
+      "rules": {
+        "rule1": "PASS",
+        "rule2": "PASS",
+        "rule3": "PASS"
+      },
+      "summary": "10000 searches p95 630 ms, 1000 bookings (97 completed), oversold 0, double charges 0 → PASS"
+    },
+    {
+      "at": "2026-12-13T02:43:06.496Z",
+      "kind": "flight-cancel-demo",
+      "rules": {
+        "rule4": "PASS"
+      },
+      "summary": "180 pax / 64 bookings: 64 rebooked, 0 refund offered, 0 need a person; slowest alert 3388 ms → PASS"
+    },
+    {
+      "at": "2026-12-13T02:46:53.571Z",
+      "kind": "run-all",
+      "rules": {
+        "rule1": "PASS",
+        "rule2": "PASS",
+        "rule3": "PASS",
+        "rule4": "PASS",
+        "rule5": "NOT RUN"
+      },
+      "summary": "0/0 tests passed in 0 s; load p95 876 ms; slowest alert 2567 ms"
+    },
+    {
+      "at": "2026-12-13T02:49:58.246Z",
+      "kind": "run-all",
+      "rules": {
+        "rule1": "PASS",
+        "rule2": "PASS",
+        "rule3": "PASS",
+        "rule4": "PASS",
+        "rule5": "PASS"
+      },
+      "summary": "52/53 tests passed in 94 s; load p95 979 ms; slowest alert 1522 ms"
+    },
+    {
+      "at": "2026-12-13T02:56:45.472Z",
+      "kind": "run-all",
+      "rules": {
+        "rule1": "PASS",
+        "rule2": "PASS",
+        "rule3": "PASS",
+        "rule4": "PASS",
+        "rule5": "PASS"
+      },
+      "summary": "53/53 tests passed in 104 s; load p95 539 ms; slowest alert 3318 ms"
+    },
+    {
+      "at": "2026-12-13T12:34:19.196Z",
+      "kind": "run-all",
+      "rules": {
+        "rule1": "PASS",
+        "rule2": "PASS",
+        "rule3": "PASS",
+        "rule4": "PASS",
+        "rule5": "PASS"
+      },
+      "summary": "57/57 tests passed in 86 s; load p95 537 ms; slowest alert 2850 ms"
+    },
+    {
+      "at": "2026-12-13T13:20:14.389Z",
+      "kind": "run-all",
+      "rules": {
+        "rule1": "PASS",
+        "rule2": "PASS",
+        "rule3": "PASS",
+        "rule4": "FAIL",
+        "rule5": "PASS"
+      },
+      "summary": "57/57 tests passed in 128 s; load p95 947 ms"
+    },
+    {
+      "at": "2026-12-13T13:24:51.013Z",
+      "kind": "run-all",
+      "rules": {
+        "rule1": "PASS",
+        "rule2": "PASS",
+        "rule3": "PASS",
+        "rule4": "PASS",
+        "rule5": "PASS"
+      },
+      "summary": "57/57 tests passed in 167 s; load p95 1267 ms; slowest alert 1279 ms"
+    }
+  ]
+}

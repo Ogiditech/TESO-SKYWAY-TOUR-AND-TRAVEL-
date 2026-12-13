@@ -1,0 +1,138 @@
+/* OWNED BY AGENT 2 — traveller SPA screen styles (theme tokens come from theme.css). Mobile first; logical properties for RTL. */
+.plain-list { list-style: none; margin: 0; padding: 0; }
+.h3 { font-size: 1.08rem; margin: 0 0 .25em; }
+.break { word-break: break-all; }
+.ok-text { color: #136B3C; } .warn-text { color: #7A5C00; } .bad-text { color: var(--bad); }
+.hero { background: linear-gradient(135deg, var(--sky), #1B6FB5); color: #fff; border-radius: var(--radius); padding: 18px 16px; }
+.hero h1 { margin: 0 0 4px; } .hero p { margin: 0; opacity: .95; }
+.search-form .grid { gap: 0 var(--gap); }
+.recent-list li { padding-block: 6px; border-block-end: 1px solid var(--line); }
+.recent-list li:last-child { border: 0; }
+.secret-code { display: block; font-size: 1.1rem; letter-spacing: .08em; background: var(--sky-light); padding: 8px; border-radius: var(--radius-sm); word-break: break-all; }
+
+/* results */
+.results-layout { display: grid; gap: var(--gap); }
+.filters { display: none; }
+.filters.open { display: block; }
+@media (min-width: 900px) {
+  .results-layout { grid-template-columns: 250px 1fr; align-items: start; }
+  .filters { display: block; position: sticky; inset-block-start: 76px; }
+  .filters-toggle { display: none; }
+}
+.result-list { display: flex; flex-direction: column; gap: var(--gap); }
+.result-card { display: flex; flex-direction: column; gap: 10px; }
+.result-main { flex: 1 1 auto; min-width: 0; }
+.result-side { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+@media (min-width: 640px) {
+  .result-card { flex-direction: row; align-items: center; }
+  .result-side { align-items: flex-end; text-align: end; min-width: 190px; }
+}
+.seg + .seg { margin-block-start: 8px; padding-block-start: 8px; border-block-start: 1px dashed var(--line); }
+.seg-times { font-size: 1.05rem; }
+[dir="rtl"] .seg-arrow { display: inline-block; transform: scaleX(-1); }
+.fare-chips { gap: 4px; }
+.sort-row { gap: 6px; } .sort-select { width: auto; min-width: 150px; }
+.hotel-card { flex-direction: row; flex-wrap: wrap; }
+.hotel-photo { width: 110px; height: 80px; object-fit: cover; border-radius: var(--radius-sm); background: var(--sky-light); flex: 0 0 auto; }
+.hotel-photo.placeholder { display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+@media (min-width: 640px) { .hotel-photo { width: 160px; height: 110px; } }
+.stars { color: #B7791F; letter-spacing: 1px; }
+.photo-row { display: flex; gap: 8px; overflow-x: auto; margin-block: 8px; }
+.photo-row img { border-radius: var(--radius-sm); object-fit: cover; flex: 0 0 auto; }
+
+/* map */
+.map-card { margin: 0; padding: 8px; }
+.hotel-map { width: 100%; height: auto; display: block; }
+.map-bg { fill: #DCEBF7; } .map-grid { stroke: #fff; stroke-width: 1; }
+.map-pin { fill: var(--sunset); stroke: #fff; stroke-width: 2; cursor: pointer; }
+.hotel-map a:focus .map-pin, .hotel-map a:hover .map-pin { fill: var(--sky); r: 12; }
+
+/* price calendar */
+.cal-strip { overflow-x: auto; }
+.cal-list { display: flex; gap: 6px; padding-block-end: 4px; }
+.cal-day { display: flex; flex-direction: column; align-items: center; min-width: 76px; min-height: 64px; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; cursor: pointer; font: inherit; color: var(--ink); }
+.cal-day.selected { border-color: var(--sunset); box-shadow: inset 0 0 0 2px var(--sunset); }
+.cal-day.cheapest .cal-price { color: #136B3C; }
+.cal-day[disabled] { opacity: .5; cursor: default; }
+.cal-dow { font-size: .75rem; color: var(--muted); } .cal-date { font-weight: 700; font-size: .85rem; } .cal-price { font-size: .8rem; font-weight: 700; }
+
+/* fares + seat map */
+.fare-card { display: block; cursor: pointer; padding: 10px; }
+.fare-card.selected { border-color: var(--sunset); box-shadow: inset 0 0 0 2px var(--sunset); }
+.fare-card.disabled { opacity: .55; }
+.inclusions { margin: 6px 0 0; padding-inline-start: 18px; }
+.seatmap-scroll { overflow-x: auto; padding-block: 6px; }
+.seatmap { display: inline-flex; flex-direction: column; gap: 4px; padding: 8px; background: #F7FAFD; border-radius: 30px 30px 8px 8px; border: 1px solid var(--line); }
+.seat-row { display: flex; gap: 4px; align-items: center; }
+.seat-rownum { width: 24px; text-align: center; font-size: .75rem; color: var(--muted); }
+.seat-aisle { width: 18px; }
+.seat { width: 36px; height: 36px; border-radius: 8px 8px 4px 4px; border: 2px solid #7E9AB8; background: #fff; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; color: var(--ink); padding: 0; }
+.seat-extra_legroom { border-color: var(--ok); background: var(--ok-bg); }
+.seat-exit_row { border-color: var(--warn); background: var(--warn-bg); }
+.seat.taken { background: #C9D2DC; border-color: #A8B4C2; color: #5A6878; cursor: not-allowed; background-image: repeating-linear-gradient(45deg, transparent 0 4px, rgba(255,255,255,.5) 4px 6px); }
+.seat.selected { background: var(--sunset); border-color: var(--sunset-dark); color: #111; }
+.seat:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.seat-swatch { width: 18px; height: 18px; display: inline-block; cursor: default; }
+.seat-legend { gap: 10px; margin-block: 6px; }
+
+/* pickers */
+.picker-layout { display: grid; gap: var(--gap); }
+@media (min-width: 900px) { .picker-layout { grid-template-columns: 1fr 320px; align-items: start; } .sticky-summary { position: sticky; inset-block-start: 76px; } }
+.room-card { padding: 12px; }
+.room-card.disabled { opacity: .7; }
+.rate-table td, .rate-table th { padding: 6px 4px; }
+.pick-card { cursor: pointer; align-items: flex-start; }
+.pick-card input { margin-block-start: 4px; width: 20px; height: 20px; flex: 0 0 auto; }
+
+/* cruise deck plan — category colours */
+.cat-inside { --cat: #6B7FD7; } .cat-oceanview { --cat: #2BA3C7; } .cat-balcony { --cat: #2E9E6B; } .cat-suite { --cat: #B8860B; }
+.chip.cat-inside, .chip.cat-oceanview, .chip.cat-balcony, .chip.cat-suite { background: #fff; border: 1px solid var(--cat); color: var(--ink); }
+.cat-grid { gap: 8px; }
+.cat-card { display: flex; flex-direction: column; gap: 2px; text-align: start; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--line); border-inline-start: 6px solid var(--line); background: #fff; font: inherit; cursor: pointer; color: var(--ink); }
+.cat-border-inside { border-inline-start-color: #6B7FD7; } .cat-border-oceanview { border-inline-start-color: #2BA3C7; } .cat-border-balcony { border-inline-start-color: #2E9E6B; } .cat-border-suite { border-inline-start-color: #B8860B; }
+.cat-card.selected { box-shadow: inset 0 0 0 2px var(--sunset); }
+.deck-tabs { gap: 6px; overflow-x: auto; flex-wrap: nowrap; padding-block-end: 4px; }
+.deckplan { background: #EEF4FA; border: 2px solid #9DB3C9; border-radius: 80px 80px 16px 16px; padding: 30px 10px 10px; overflow-x: auto; }
+.ship-bow { text-align: center; font-size: .75rem; color: var(--muted); margin-block-end: 6px; }
+.deck-side + .deck-side { margin-block-start: 10px; padding-block-start: 10px; border-block-start: 4px dashed #C3D3E3; }
+.cabin-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+.cabin { min-width: 50px; height: 40px; border-radius: 6px; border: 2px solid var(--cat, #999); background: color-mix(in srgb, var(--cat, #999) 22%, #fff); font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; color: var(--ink); padding: 0 4px; }
+.cabin.state-held { background: var(--warn-bg); border-style: dashed; cursor: not-allowed; color: #6B5000; }
+.cabin.state-sold { background: #C9D2DC; border-color: #A8B4C2; color: #5A6878; cursor: not-allowed; }
+.cabin.small-cabin { opacity: .5; cursor: not-allowed; }
+.cabin.selected { background: var(--sunset); border-color: var(--sunset-dark); color: #111; }
+.cabin.swatch { min-width: 18px; width: 18px; height: 18px; display: inline-block; cursor: default; }
+.cabin-legend { gap: 10px; margin-block-start: 8px; }
+.itinerary li { margin-block: 2px; }
+
+/* basket */
+.countdown-card { display: flex; align-items: center; gap: 8px; border-inline-start: 5px solid var(--ok); font-weight: 700; font-size: 1.05rem; }
+.countdown-card.warn { border-inline-start-color: var(--warn); background: var(--warn-bg); }
+.countdown-card.expired { border-inline-start-color: var(--bad); background: var(--bad-bg); color: #A11F1F; }
+.basket-item .item-icon { font-size: 1.6rem; }
+.totals td, .totals th { border: 0; padding: 4px 0; }
+.totals .grand th, .totals .grand td { border-block-start: 2px solid var(--line); padding-block-start: 8px; font-size: 1.1rem; }
+.promo-form { align-items: flex-end; gap: 8px; } .promo-form .field { margin: 0; }
+.qty-input { width: 80px !important; }
+.extra-row { padding-block: 4px; border-block-end: 1px solid var(--line); flex-wrap: nowrap; }
+.suggest-card { border-inline-start-color: var(--sunset); }
+
+/* trips */
+.ref { font-family: ui-monospace, Consolas, monospace; font-weight: 800; letter-spacing: .08em; }
+.doc { background: #FBFCFE; border-style: dashed; }
+.doc h4 { margin: 0; }
+.doc-grid { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 6px 0; }
+.doc-grid dt { color: var(--muted); } .doc-grid dd { margin: 0; overflow-wrap: anywhere; }
+.bring { background: var(--warn-bg); border-radius: var(--radius-sm); padding: 6px 10px; margin-block-start: 6px; }
+
+/* notifications */
+.notif-panel { position: fixed; inset-block-start: 60px; inset-inline-end: 8px; width: min(420px, calc(100vw - 16px)); max-height: calc(100vh - 80px); overflow: auto; background: #fff; border-radius: var(--radius); box-shadow: 0 8px 30px rgba(0,0,0,.25); padding: 12px; z-index: 150; }
+.notif-list { list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-direction: column; gap: 6px; }
+.notif-item { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; background: #fff; }
+.notif-item.unread { border-inline-start: 4px solid var(--sunset); background: #FFF8F4; }
+.notif-item p { margin: 4px 0; }
+
+/* Flight results: rate breakdown (airline rate + consultancy % + VAT = total payable) */
+.rate-breakdown { border-top: 1px dashed #d6dde6; margin-top: 6px; padding-top: 6px; display: grid; gap: 2px; min-width: 210px; }
+.rate-breakdown .row { gap: 12px; }
+.rate-breakdown .row:last-child { border-top: 1px solid #d6dde6; padding-top: 3px; margin-top: 2px; }

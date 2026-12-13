@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# runtime data: database, encryption keys, logs (never commit — contains personal data and secrets)
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.log
+
+# environment / secrets
+.env
+.env.*
+*.pem
+*.key
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/settings.local.json

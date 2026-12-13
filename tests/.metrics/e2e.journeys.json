@@ -1,0 +1,232 @@
+{
+  "rule": "e2e",
+  "name": "journeys",
+  "at": "2026-12-13T13:21:07.732Z",
+  "journeys": [
+    {
+      "profile": "phone",
+      "products": "flights",
+      "steps": [
+        "tokenize",
+        "basket",
+        "search+hold:flights",
+        "basket-view",
+        "checkout",
+        "sse",
+        "itinerary",
+        "receipt-pdf",
+        "change",
+        "cancel:flights:refunded"
+      ],
+      "tripRef": "7YYN68",
+      "ok": true
+    },
+    {
+      "profile": "phone",
+      "products": "hotels",
+      "steps": [
+        "tokenize",
+        "basket",
+        "search+hold:hotels",
+        "basket-view",
+        "checkout",
+        "sse",
+        "itinerary",
+        "receipt-pdf",
+        "change",
+        "cancel:hotels:refunded"
+      ],
+      "tripRef": "TA3RRT",
+      "ok": true
+    },
+    {
+      "profile": "phone",
+      "products": "cars",
+      "steps": [
+        "tokenize",
+        "basket",
+        "search+hold:cars",
+        "basket-view",
+        "checkout",
+        "sse",
+        "itinerary",
+        "receipt-pdf",
+        "change",
+        "cancel:cars:refunded"
+      ],
+      "tripRef": "4XUZ7B",
+      "ok": true
+    },
+    {
+      "profile": "phone",
+      "products": "cruises",
+      "steps": [
+        "tokenize",
+        "basket",
+        "search+hold:cruises",
+        "basket-view",
+        "checkout",
+        "sse",
+        "itinerary",
+        "receipt-pdf",
+        "change",
+        "cancel:cruises:refunded"
+      ],
+      "tripRef": "U7PNGJ",
+      "ok": true
+    },
+    {
+      "profile": "phone",
+      "products": "flights+hotels+cars+cruises",
+      "steps": [
+        "tokenize",
+        "basket",
+        "search+hold:flights",
+        "search+hold:hotels",
+        "search+hold:cars",
+        "search+hold:cruises",
+        "basket-view",
+        "checkout",
+        "sse",
+        "itinerary",
+        "receipt-pdf",
+        "change",
+        "cancel:cruises:refunded"
+      ],
+      "tripRef": "5TWV7W",
+      "ok": true
+    },
+    {
+      "profile": "desktop",
+      "products": "flights",
+      "steps": [
+        "tokenize",
+        "basket",
+        "search+hold:flights",
+        "basket-view",
+        "checkout",
+        "sse",
+        "itinerary",
+        "receipt-pdf",
+        "change",
+        "cancel:flights:refunded"
+      ],
+      "tripRef": "9U9ZR6",
+      "ok": true
+    },
+    {
+      "profile": "desktop",
+      "products": "hotels",
+      "steps": [
+        "tokenize",
+        "basket",
+        "search+hold:hotels",
+        "basket-view",
+        "checkout",
+        "sse",
+        "itinerary",
+        "receipt-pdf",
+        "change",
+        "cancel:hotels:refunded"
+      ],
+      "tripRef": "VYRVVC",
+      "ok": true
+    },
+    {
+      "profile": "desktop",
+      "products": "cars",
+      "steps": [
+        "tokenize",
+        "basket",
+        "search+hold:cars",
+        "basket-view",
+        "checkout",
+        "sse",
+        "itinerary",
+        "receipt-pdf",
+        "change",
+        "cancel:cars:refunded"
+      ],
+      "tripRef": "KEMMPB",
+      "ok": true
+    },
+    {
+      "profile": "desktop",
+      "products": "cruises",
+      "steps": [
+        "tokenize",
+        "basket",
+        "search+hold:cruises",
+        "basket-view",
+        "checkout",
+        "sse",
+        "itinerary",
+        "receipt-pdf",
+        "change",
+        "cancel:cruises:refunded"
+      ],
+      "tripRef": "CUHM2V",
+      "ok": true
+    },
+    {
+      "profile": "desktop",
+      "products": "flights+hotels+cars+cruises",
+      "steps": [
+        "tokenize",
+        "basket",
+        "search+hold:flights",
+        "search+hold:hotels",
+        "search+hold:cars",
+        "search+hold:cruises",
+        "basket-view",
+        "checkout",
+        "sse",
+        "itinerary",
+        "receipt-pdf",
+        "change",
+        "cancel:cruises:refunded"
+      ],
+      "tripRef": "3YC5UT",
+      "ok": true
+    }
+  ],
+  "cancelAfterChangeFee": [
+    {
+      "currency": "AED",
+      "cancel": 200,
+      "itemStatus": "refunded"
+    },
+    {
+      "currency": "USD",
+      "cancel": 200,
+      "itemStatus": "refunded"
+    },
+    {
+      "currency": "EUR",
+      "cancel": 200,
+      "itemStatus": "refunded"
+    },
+    {
+      "currency": "GBP",
+      "cancel": 200,
+      "itemStatus": "refunded"
+    }
+  ],
+  "assets": [
+    {
+      "page": "/",
+      "count": 12,
+      "bad": []
+    },
+    {
+      "page": "/ops/",
+      "count": 7,
+      "bad": []
+    },
+    {
+      "page": "/report/",
+      "count": 3,
+      "bad": []
+    }
+  ]
+}

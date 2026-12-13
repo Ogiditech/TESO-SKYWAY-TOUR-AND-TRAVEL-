@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teso Skyway — Operations</title>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/ops/ops.css">
+  <script type="module" src="/ops/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="ops-header">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">✈</span> Teso Skyway <span class="brand-sub">Operations</span></div>
+    <nav id="nav" class="ops-nav" aria-label="Staff sections" hidden>
+      <a href="#/dashboard" data-route="dashboard">Dashboard</a>
+      <a href="#/queue" data-route="queue">Help queue &amp; trips</a>
+    </nav>
+    <div class="ops-user" id="userbox" hidden>
+      <span id="live-state" class="live-dot" role="status" aria-live="polite" title="Live updates">offline</span>
+      <span id="user-name"></span>
+      <button type="button" id="logout" class="btn btn-ghost">Log out</button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <noscript><p class="card">This staff app needs JavaScript.</p></noscript>
+  </main>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teso Skyway — Hard-rules test report</title>
+  <meta name="description" content="Screen 10: each hard rule, what the automated test did, the measured result and PASS/FAIL.">
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/report/report.css">
+  <script type="module" src="/report/report.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="rep-header">
+    <div class="rep-header-inner">
+      <a class="rep-brand" href="/"><span aria-hidden="true">✈</span> Teso Skyway</a>
+      <span class="rep-sub">Hard-rules test report</span>
+      <nav class="rep-nav" aria-label="Other screens">
+        <a href="/">Traveller site</a>
+        <a href="/ops/">Operations</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1" class="rep-main">
+    <section class="rep-summary card" aria-labelledby="sum-title">
+      <div class="rep-summary-text">
+        <h1 id="sum-title">Five hard rules — automated proof</h1>
+        <p class="muted">Every rule is proved by an automated test against the real modules (no fakes). Run <code>node scripts/loadtest/run-all.js</code> to refresh this page.</p>
+        <p class="rep-meta"><span>Last run: <strong id="last-run">—</strong></span> <span>Run time: <strong id="run-time">—</strong></span> <span>Tests: <strong id="test-count">—</strong></span></p>
+      </div>
+      <div class="rep-overall" id="overall" role="status" aria-live="polite">
+        <span class="badge badge-warn">Loading…</span>
+      </div>
+      <div class="rep-actions">
+        <button type="button" class="btn btn-primary" id="reload">Reload results</button>
+      </div>
+    </section>
+
+    <div id="error" class="rep-error card" role="alert" hidden></div>
+
+    <section aria-labelledby="rules-title">
+      <h2 id="rules-title" class="sr-only">Rules</h2>
+      <ol id="rules" class="rep-rules" aria-busy="true"></ol>
+    </section>
+
+    <section class="card rep-section" aria-labelledby="load-title" id="load-section" hidden>
+      <h2 id="load-title">Holiday-sale load test &amp; full-flight cancellation demo</h2>
+      <div id="load" class="rep-load"></div>
+    </section>
+
+    <section class="card rep-section" aria-labelledby="tests-title">
+      <div class="rep-tests-head">
+        <h2 id="tests-title">Every test case</h2>
+        <div class="rep-filter" role="group" aria-label="Filter tests">
+          <label for="filter-text" class="sr-only">Search tests</label>
+          <input id="filter-text" type="search" placeholder="Search tests…" autocomplete="off">
+          <label for="filter-status" class="sr-only">Status</label>
+          <select id="filter-status">
+            <option value="">All results</option>
+            <option value="pass">Passed</option>
+            <option value="fail">Failed</option>
+            <option value="skip">Skipped</option>
+          </select>
+        </div>
+      </div>
+      <div class="rep-table-wrap">
+        <table class="rep-table" id="tests">
+          <caption class="sr-only">Detailed list of automated tests with their result and duration</caption>
+          <thead><tr><th scope="col">Result</th><th scope="col">Test</th><th scope="col">File</th><th scope="col" class="num">Time</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="tests-empty" class="muted" hidden>No tests match.</p>
+    </section>
+
+    <section class="card rep-section" aria-labelledby="hist-title">
+      <h2 id="hist-title">Run history</h2>
+      <div class="rep-table-wrap">
+        <table class="rep-table" id="history">
+          <caption class="sr-only">Previous runs, newest first</caption>
+          <thead><tr><th scope="col">When</th><th scope="col">Kind</th><th scope="col">Rules</th><th scope="col">Summary</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer class="rep-footer muted">Teso Skyway QA (Agent 10) · data: <a href="/report/results.json">/report/results.json</a></footer>
+</body>
+</html>

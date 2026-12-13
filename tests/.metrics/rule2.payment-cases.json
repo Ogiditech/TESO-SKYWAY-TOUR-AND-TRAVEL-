@@ -1,0 +1,58 @@
+{
+  "rule": "rule2",
+  "name": "payment-cases",
+  "at": "2026-12-13T13:21:53.911Z",
+  "sameKey": {
+    "taps": 20,
+    "checkouts": 1,
+    "charges": 1
+  },
+  "differentKeys": {
+    "taps": 20,
+    "completed": 1,
+    "charges": 1
+  },
+  "paymentDown": {
+    "status": "failed",
+    "charges": 0
+  },
+  "paymentKilledMid": {
+    "status": "failed",
+    "charges": 0
+  },
+  "droppedResponse": {
+    "status": "completed",
+    "charges": 1,
+    "refunds": 0
+  },
+  "releaseAll": {
+    "status": "failed",
+    "charges": 0
+  },
+  "keepRest": {
+    "status": "completed",
+    "chargedAedMinor": 240341,
+    "expectedAedMinor": 240341
+  },
+  "ask": {
+    "keep": {
+      "status": "completed",
+      "charges": 1
+    },
+    "cancel": {
+      "status": "failed",
+      "charges": 0
+    }
+  },
+  "postChargeRefund": {
+    "refundAedMinor": 138930,
+    "expected": 138930,
+    "status": "succeeded"
+  },
+  "ledger": {
+    "entries": 7,
+    "capturedMinor": 1858836,
+    "refundedMinor": 138930,
+    "balanced": true
+  }
+}

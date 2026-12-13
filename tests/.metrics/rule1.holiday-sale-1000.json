@@ -1,0 +1,44 @@
+{
+  "rule": "rule1",
+  "name": "holiday-sale-1000",
+  "at": "2026-12-13T13:21:21.886Z",
+  "buyers": 1000,
+  "elapsedMs": 3015,
+  "flights": {
+    "stock": 50,
+    "sold": 50,
+    "heldLeft": 0,
+    "duplicates": 0
+  },
+  "hotels": {
+    "stock": 20,
+    "maxSoldPerNight": 20,
+    "nightsChecked": 6,
+    "oversoldNights": 0
+  },
+  "cars": {
+    "stock": 10,
+    "maxSoldPerDay": 10,
+    "daysChecked": 7,
+    "oversoldDays": 0
+  },
+  "cruises": {
+    "stock": 5,
+    "sold": 5,
+    "duplicates": 0
+  },
+  "checkouts": {
+    "completed": 97,
+    "failed": 0,
+    "holdsRefused": 903,
+    "otherErrors": 0,
+    "doubleCharges": 0
+  },
+  "completedByProduct": {
+    "flights": 50,
+    "hotels": 30,
+    "cars": 12,
+    "cruises": 5
+  },
+  "supplier": "delay 0 / failure 0"
+}

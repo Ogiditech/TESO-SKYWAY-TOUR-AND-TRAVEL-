@@ -1,0 +1,65 @@
+{
+  "rule": "rule5",
+  "name": "pii",
+  "at": "2026-12-13T13:23:17.281Z",
+  "encrypted": {
+    "travellerRows": 3,
+    "tokens": 2
+  },
+  "dbScan": {
+    "tables": 59,
+    "cellsScanned": 3802345,
+    "needles": 8,
+    "hits": 0
+  },
+  "fileScan": {
+    "files": [
+      "skyway.db",
+      "skyway.db-wal"
+    ],
+    "bytes": 73095320,
+    "hits": 0
+  },
+  "logScan": {
+    "files": [
+      "app.log"
+    ],
+    "bytes": 1473,
+    "stdoutBytes": 5072,
+    "hits": 0
+  },
+  "errorEcho": {
+    "errorsChecked": 6,
+    "leaks": 0,
+    "leakPaths": []
+  },
+  "rbac": {
+    "travellerToOther": 403,
+    "travellerToOtherItinerary": 403,
+    "anonymous": 401,
+    "owner": 200
+  },
+  "staff": {
+    "consultant": 200,
+    "audited": true,
+    "finance": 403,
+    "financeItinerary": 200,
+    "opsItinerary": 200
+  },
+  "login": {
+    "passwordOnlySession": false,
+    "wrongCode": 401,
+    "bruteForce": [
+      423,
+      429,
+      429
+    ]
+  },
+  "liveLogScan": {
+    "files": [
+      "app.log"
+    ],
+    "bytes": 78449,
+    "panHits": 0
+  }
+}

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Teso Skyway — Architecture Diagram</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; font-family: Segoe UI, system-ui, sans-serif; background: #F3F6FA; color: #1B2733; }
+  header { background: #0B4F8A; color: #fff; padding: 14px 24px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; opacity: .85; font-size: 13px; }
+  main { padding: 16px; overflow-x: auto; }
+  svg { display: block; margin: 0 auto; max-width: 1280px; width: 100%; height: auto; background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  .lane { font: 600 13px Segoe UI, sans-serif; fill: #0B4F8A; letter-spacing: .5px; }
+  .t { font: 600 13px Segoe UI, sans-serif; fill: #1B2733; }
+  .s { font: 11px Segoe UI, sans-serif; fill: #4A5A6A; }
+  .tag { font: 600 10px Segoe UI, sans-serif; fill: #fff; }
+  .w { fill: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Teso Skyway — Architecture Diagram</h1>
+  <p>One Node.js 24 process · Express API · SQLite (WAL) · in-process search cache · persistent job runner · Server-Sent Events alerts · mock suppliers. Source: ARCHITECTURE.md</p>
+</header>
+<main>
+<svg viewBox="0 0 1280 1010" role="img" aria-labelledby="ttl desc">
+  <title id="ttl">Teso Skyway architecture</title>
+  <desc id="desc">Layers from top to bottom: clients, API and security, shared core, plug-in modules, mock suppliers, data. Hard rules legend on the right.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6B7B8C"/>
+    </marker>
+    <style>
+      .box { fill: #fff; stroke: #C9D6E3; stroke-width: 1.2; rx: 8; }
+      .core { fill: #EAF2FB; stroke: #0B4F8A; stroke-width: 1.2; }
+      .plug { fill: #FFF3EC; stroke: #FF6B35; stroke-width: 1.2; }
+      .sup { fill: #F6F7F9; stroke: #9AA8B6; stroke-width: 1.2; stroke-dasharray: 4 3; }
+      .data { fill: #EEF8F2; stroke: #1E9E5A; stroke-width: 1.2; }
+      .ln { stroke: #6B7B8C; stroke-width: 1.4; fill: none; marker-end: url(#arr); }
+    </style>
+  </defs>
+
+  <!-- ===== Lane 1: Clients ===== -->
+  <text x="20" y="30" class="lane">1 · CLIENTS (browser, no build step, en / ar RTL, AED · USD · EUR · GBP)</text>
+  <rect x="20" y="42" width="440" height="96" rx="8" class="box"/>
+  <rect x="20" y="42" width="440" height="22" rx="8" fill="#0B4F8A"/><text x="32" y="58" class="tag">TRAVELLER SPA · public/ · Agent 2 · phone-first</text>
+  <text x="32" y="84" class="s">1 Search hub (Flights · Hotels · Cars · Cruises · Flight+Hotel)</text>
+  <text x="32" y="100" class="s">2 Flights + seat map · 3 Hotels + room picker · 4 Cars · 5 Cruise cabins</text>
+  <text x="32" y="116" class="s">6 Basket checkout (15-min countdown) · 7 My Trips + live alerts bell</text>
+  <text x="32" y="131" class="s">Card tokenized in browser → only paymentToken reaches checkout</text>
+
+  <rect x="480" y="42" width="330" height="96" rx="8" class="box"/>
+  <rect x="480" y="42" width="330" height="22" rx="8" fill="#0B4F8A"/><text x="492" y="58" class="tag">STAFF APP · public/ops/ · Agent 9 · desktop</text>
+  <text x="492" y="84" class="s">8 Operations dashboard: KPIs, suppliers,</text>
+  <text x="492" y="100" class="s">   markups, promos, simulate cancellation (live)</text>
+  <text x="492" y="116" class="s">9 Help queue + trip search, book on behalf</text>
+  <text x="492" y="131" class="s">Roles: consultant · ops · finance · admin</text>
+
+  <rect x="830" y="42" width="190" height="96" rx="8" class="box"/>
+  <rect x="830" y="42" width="190" height="22" rx="8" fill="#0B4F8A"/><text x="842" y="58" class="tag">REPORT · public/report/ · Agent 10</text>
+  <text x="842" y="84" class="s">10 Hard-rules test report</text>
+  <text x="842" y="100" class="s">Rule · what the test did ·</text>
+  <text x="842" y="116" class="s">result · PASS / FAIL</text>
+
+  <!-- arrows clients -> API -->
+  <path d="M240 138 V178" class="ln"/><path d="M645 138 V178" class="ln"/><path d="M925 138 V178" class="ln"/>
+  <text x="250" y="163" class="s">HTTPS JSON + Idempotency-Key</text>
+  <text x="655" y="163" class="s">SSE /api/events/stream (live alerts)</text>
+
+  <!-- ===== Lane 2: API + Security ===== -->
+  <text x="20" y="196" class="lane">2 · API GATEWAY &amp; SECURITY</text>
+  <rect x="20" y="206" width="560" height="70" rx="8" class="core"/>
+  <text x="32" y="228" class="t">Express 5 API · src/app.js, src/core/routes.js · Agent 1</text>
+  <text x="32" y="246" class="s">/api/baskets · /api/checkouts · /api/trips · /api/notifications · /api/disruptions</text>
+  <text x="32" y="262" class="s">/api/{flights,hotels,cars,cruises,payments,auth,ops}/* · one error handler (no PII)</text>
+
+  <rect x="600" y="206" width="420" height="70" rx="8" class="plug"/>
+  <text x="612" y="228" class="t">Security module · src/security · Agent 8</text>
+  <text x="612" y="246" class="s">Login + authenticator-app TOTP · sessions · roles (requireRole)</text>
+  <text x="612" y="262" class="s">Rate limits (login, search) · audit log · AES-256-GCM · redactor</text>
+  <path d="M580 241 H600" class="ln"/>
+
+  <path d="M300 276 V310" class="ln"/><path d="M810 276 V310" class="ln"/>
+
+  <!-- ===== Lane 3: Shared core ===== -->
+  <text x="20" y="306" class="lane">3 · SHARED CORE · src/core · Agent 1 (all four products plug in here)</text>
+  <rect x="20" y="316" width="1000" height="200" rx="10" fill="#F7FAFD" stroke="#0B4F8A" stroke-width="1.5"/>
+
+  <rect x="36"  y="332" width="230" height="78" rx="8" class="core"/>
+  <text x="48" y="352" class="t">Basket service</text>
+  <text x="48" y="369" class="s">holds via plugin.holdItem · 15-min expiry</text>
+  <text x="48" y="384" class="s">sweep releases expired holds</text>
+  <text x="48" y="399" class="s">totals: items + fee + 5% VAT − promo</text>
+
+  <rect x="280" y="332" width="250" height="78" rx="8" class="core"/>
+  <text x="292" y="352" class="t">Booking / checkout orchestrator</text>
+  <text x="292" y="369" class="s">confirm ALL items → then charge ONCE</text>
+  <text x="292" y="384" class="s">fail → release all / keep rest / ask</text>
+  <text x="292" y="399" class="s">post-charge failure → auto refund item</text>
+
+  <rect x="544" y="332" width="220" height="78" rx="8" class="core"/>
+  <text x="556" y="352" class="t">Trips / itinerary</text>
+  <text x="556" y="369" class="s">trip_items + documents</text>
+  <text x="556" y="384" class="s">links flight → hotel / car / cruise</text>
+  <text x="556" y="399" class="s">shiftLinked() moves linked dates</text>
+
+  <rect x="778" y="332" width="226" height="78" rx="8" class="core"/>
+  <text x="790" y="352" class="t">Disruption pipeline</text>
+  <text x="790" y="369" class="s">report → fan-out job → per-trip job</text>
+  <text x="790" y="384" class="s">rebooked · refund_offered · needs_human</text>
+  <text x="790" y="399" class="s">alert &lt; 60 s, measured per item</text>
+
+  <rect x="36"  y="424" width="230" height="78" rx="8" class="core"/>
+  <text x="48" y="444" class="t">Search fan-out + TTL cache</text>
+  <text x="48" y="461" class="s">parallel suppliers, 2.5 s deadline</text>
+  <text x="48" y="476" class="s">stale-while-revalidate, coalescing</text>
+  <text x="48" y="491" class="s">partial results if a supplier is slow</text>
+
+  <rect x="280" y="424" width="250" height="78" rx="8" class="core"/>
+  <text x="292" y="444" class="t">Job runner (SQLite-persisted)</text>
+  <text x="292" y="461" class="s">automatic retries, exponential backoff</text>
+  <text x="292" y="476" class="s">dead-letter → help queue · recurring sweeps</text>
+  <text x="292" y="491" class="s">crash recovery of stuck checkouts</text>
+
+  <rect x="544" y="424" width="220" height="78" rx="8" class="core"/>
+  <text x="556" y="444" class="t">Events &amp; notifications</text>
+  <text x="556" y="461" class="s">notifications table + SSE per user</text>
+  <text x="556" y="476" class="s">staff topic "ops" for live dashboard</text>
+  <text x="556" y="491" class="s">no mail / SMS — in-app only</text>
+
+  <rect x="778" y="424" width="226" height="78" rx="8" class="core"/>
+  <text x="790" y="444" class="t">Money · Logger · Registry</text>
+  <text x="790" y="461" class="s">AED base, FX USD/EUR/GBP, fee + VAT</text>
+  <text x="790" y="476" class="s">redacting JSON logger (no PII)</text>
+  <text x="790" y="491" class="s">auto-loads plug-in modules</text>
+
+  <!-- core -> plugins -->
+  <path d="M520 516 V552" class="ln"/>
+  <text x="530" y="540" class="s">ProductPlugin contract: holdItem · extendHold · releaseHold · confirmItem · cancelItem · listAffected · handleDisruption · shiftDates</text>
+
+  <!-- ===== Lane 4: Plug-in modules ===== -->
+  <text x="20" y="568" class="lane">4 · PLUG-IN MODULES (each team edits only its own folder)</text>
+  <g>
+    <rect x="20"  y="578" width="160" height="92" rx="8" class="plug"/>
+    <text x="32" y="598" class="t">Flights · Agent 3</text>
+    <text x="32" y="615" class="s">fares Basic/Std/Flex</text>
+    <text x="32" y="630" class="s">seat map, UNIQUE seat hold</text>
+    <text x="32" y="645" class="s">PNR + e-tickets</text>
+    <text x="32" y="660" class="s">rebook, family together</text>
+
+    <rect x="190" y="578" width="160" height="92" rx="8" class="plug"/>
+    <text x="202" y="598" class="t">Hotels · Agent 4</text>
+    <text x="202" y="615" class="s">stock per room-night</text>
+    <text x="202" y="630" class="s">board + cancel rules</text>
+    <text x="202" y="645" class="s">voucher</text>
+    <text x="202" y="660" class="s">move to ≥ star nearby</text>
+
+    <rect x="360" y="578" width="160" height="92" rx="8" class="plug"/>
+    <text x="372" y="598" class="t">Cars · Agent 5</text>
+    <text x="372" y="615" class="s">stock per group/branch/day</text>
+    <text x="372" y="630" class="s">fees, flight-timed pick-up</text>
+    <text x="372" y="645" class="s">voucher (what to bring)</text>
+    <text x="372" y="660" class="s">free upgrade on shortage</text>
+
+    <rect x="530" y="578" width="160" height="92" rx="8" class="plug"/>
+    <text x="542" y="598" class="t">Cruises · Agent 6</text>
+    <text x="542" y="615" class="s">deck plan, cabin holds</text>
+    <text x="542" y="630" class="s">deposit, final −90 days</text>
+    <text x="542" y="645" class="s">passport ≥ 6 months</text>
+    <text x="542" y="660" class="s">port change / cancel</text>
+
+    <rect x="700" y="578" width="160" height="92" rx="8" class="plug"/>
+    <text x="712" y="598" class="t">Payments · Agent 7</text>
+    <text x="712" y="615" class="s">tokenize (no PAN stored)</text>
+    <text x="712" y="630" class="s">idempotent charge/refund</text>
+    <text x="712" y="645" class="s">ledger, deposits, VAT</text>
+    <text x="712" y="660" class="s">PDF receipts</text>
+
+    <rect x="870" y="578" width="150" height="92" rx="8" class="plug"/>
+    <text x="882" y="598" class="t">Ops · Agent 9</text>
+    <text x="882" y="615" class="s">markups per route</text>
+    <text x="882" y="630" class="s">promo codes</text>
+    <text x="882" y="645" class="s">KPIs, help queue</text>
+    <text x="882" y="660" class="s">simulate cancellation</text>
+  </g>
+
+  <path d="M100 670 V706" class="ln"/><path d="M270 670 V706" class="ln"/><path d="M440 670 V706" class="ln"/>
+  <path d="M610 670 V706" class="ln"/><path d="M780 670 V706" class="ln"/>
+
+  <!-- ===== Lane 5: Mock suppliers ===== -->
+  <text x="20" y="700" class="lane">5 · MOCK SUPPLIERS (in-app · random delay 0–3 s · 5% failures · fault injection / kill switch)</text>
+  <rect x="20"  y="712" width="160" height="62" rx="8" class="sup"/>
+  <text x="32" y="734" class="t">Airlines</text><text x="32" y="752" class="s">Falcon Air, Gulf Horizon…</text><text x="32" y="766" class="s">search · hold · confirm · cancel</text>
+  <rect x="190" y="712" width="160" height="62" rx="8" class="sup"/>
+  <text x="202" y="734" class="t">Hotel chains</text><text x="202" y="752" class="s">3–4 suppliers</text><text x="202" y="766" class="s">same contract</text>
+  <rect x="360" y="712" width="160" height="62" rx="8" class="sup"/>
+  <text x="372" y="734" class="t">Car rental companies</text><text x="372" y="752" class="s">airport + city branches</text><text x="372" y="766" class="s">same contract</text>
+  <rect x="530" y="712" width="160" height="62" rx="8" class="sup"/>
+  <text x="542" y="734" class="t">Cruise lines</text><text x="542" y="752" class="s">ships + sailings</text><text x="542" y="766" class="s">same contract</text>
+  <rect x="700" y="712" width="160" height="62" rx="8" class="sup"/>
+  <text x="712" y="734" class="t">TestPay gateway</text><text x="712" y="752" class="s">test cards, AED/USD/EUR/GBP</text><text x="712" y="766" class="s">health() / setDown()</text>
+  <rect x="870" y="712" width="150" height="62" rx="8" class="sup"/>
+  <text x="882" y="734" class="t">Base class</text><text x="882" y="752" class="s">src/core/</text><text x="882" y="766" class="s">supplierBase.js</text>
+
+  <path d="M520 774 V810" class="ln"/>
+
+  <!-- ===== Lane 6: Data ===== -->
+  <text x="20" y="806" class="lane">6 · DATA (data/ — runtime only)</text>
+  <rect x="20" y="816" width="620" height="88" rx="8" class="data"/>
+  <text x="32" y="838" class="t">SQLite · data/skyway.db · WAL · BEGIN IMMEDIATE transactions</text>
+  <text x="32" y="856" class="s">core: baskets, basket_items, checkouts (UNIQUE idempotency_key), trips, trip_items, trip_item_links,</text>
+  <text x="32" y="871" class="s">trip_travellers (passport / licence ENCRYPTED), jobs, notifications, disruptions, refund_offers, help_requests</text>
+  <text x="32" y="886" class="s">modules: flt_* · htl_* · car_* · crz_* · pay_* (token + last4 only) · sec_* · ops_*</text>
+  <rect x="660" y="816" width="360" height="88" rx="8" class="data"/>
+  <text x="672" y="838" class="t">Keys &amp; logs</text>
+  <text x="672" y="856" class="s">data/keys/data.key — AES-256-GCM key (or env)</text>
+  <text x="672" y="871" class="s">data/logs/app.log — JSON lines, redacted</text>
+  <text x="672" y="886" class="s">QA greps logs + DB for plaintext PII → none</text>
+
+  <!-- QA bar -->
+  <rect x="20" y="924" width="1000" height="66" rx="8" fill="#FFFBEA" stroke="#E8B00F" stroke-width="1.2"/>
+  <text x="32" y="946" class="t">Agent 10 · QA &amp; load test · tests/ · scripts/loadtest/</text>
+  <text x="32" y="964" class="s">Holiday sale: 10,000 searches + 1,000 bookings / min on the last 50 seats, 20 rooms, 10 cars, 5 cabins · kill payments + a supplier mid-basket</text>
+  <text x="32" y="980" class="s">Cancel a full 180-passenger flight with hotels + cars → all rebooked / refund offered + alert &lt; 60 s · PII scan · E2E phone + desktop → Screen 10</text>
+
+  <!-- ===== Legend: hard rules ===== -->
+  <rect x="1040" y="42" width="220" height="948" rx="10" fill="#fff" stroke="#C9D6E3"/>
+  <rect x="1040" y="42" width="220" height="30" rx="10" fill="#FF6B35"/>
+  <text x="1054" y="62" class="tag" style="font-size:12px">FIVE HARD RULES → WHERE</text>
+
+  <g transform="translate(1054,96)">
+    <rect width="192" height="150" rx="8" fill="#EEF8F2" stroke="#1E9E5A"/>
+    <text x="10" y="20" class="t">1 · Never oversell</text>
+    <text x="10" y="40" class="s">Product holds in BEGIN</text>
+    <text x="10" y="55" class="s">IMMEDIATE tx: conditional</text>
+    <text x="10" y="70" class="s">UPDATE (sold+held &lt; cap) or</text>
+    <text x="10" y="85" class="s">UNIQUE per seat / cabin /</text>
+    <text x="10" y="100" class="s">room-night / car-day.</text>
+    <text x="10" y="115" class="s">Expired holds = free.</text>
+    <text x="10" y="138" class="s" style="fill:#1E9E5A;font-weight:600">Layers 3·4·6</text>
+  </g>
+  <g transform="translate(1054,258)">
+    <rect width="192" height="150" rx="8" fill="#EEF8F2" stroke="#1E9E5A"/>
+    <text x="10" y="20" class="t">2 · Charge exactly once</text>
+    <text x="10" y="40" class="s">UNIQUE idempotency key,</text>
+    <text x="10" y="55" class="s">1 live checkout per basket,</text>
+    <text x="10" y="70" class="s">confirm all → charge once,</text>
+    <text x="10" y="85" class="s">release / keep rest on fail,</text>
+    <text x="10" y="100" class="s">auto refund after charge,</text>
+    <text x="10" y="115" class="s">crash recovery job.</text>
+    <text x="10" y="138" class="s" style="fill:#1E9E5A;font-weight:600">Layers 3·4 (Payments)</text>
+  </g>
+  <g transform="translate(1054,420)">
+    <rect width="192" height="150" rx="8" fill="#EEF8F2" stroke="#1E9E5A"/>
+    <text x="10" y="20" class="t">3 · Fast in a sale</text>
+    <text x="10" y="40" class="s">Cache + SWR, request</text>
+    <text x="10" y="55" class="s">coalescing, parallel</text>
+    <text x="10" y="70" class="s">suppliers, 2.5 s deadline</text>
+    <text x="10" y="85" class="s">with partial results,</text>
+    <text x="10" y="100" class="s">short transactions,</text>
+    <text x="10" y="115" class="s">rate limits vs bots.</text>
+    <text x="10" y="138" class="s" style="fill:#1E9E5A;font-weight:600">Layers 2·3</text>
+  </g>
+  <g transform="translate(1054,582)">
+    <rect width="192" height="150" rx="8" fill="#EEF8F2" stroke="#1E9E5A"/>
+    <text x="10" y="20" class="t">4 · Rebook / refund &lt; 1 min</text>
+    <text x="10" y="40" class="s">Disruption → persistent</text>
+    <text x="10" y="55" class="s">jobs per trip (families</text>
+    <text x="10" y="70" class="s">together), same-or-better</text>
+    <text x="10" y="85" class="s">class, one-tap refund,</text>
+    <text x="10" y="100" class="s">help-queue fallback,</text>
+    <text x="10" y="115" class="s">SSE alert timed.</text>
+    <text x="10" y="138" class="s" style="fill:#1E9E5A;font-weight:600">Layers 1·3·4</text>
+  </g>
+  <g transform="translate(1054,744)">
+    <rect width="192" height="150" rx="8" fill="#EEF8F2" stroke="#1E9E5A"/>
+    <text x="10" y="20" class="t">5 · PII safe</text>
+    <text x="10" y="40" class="s">AES-256-GCM passport /</text>
+    <text x="10" y="55" class="s">licence, card tokenized</text>
+    <text x="10" y="70" class="s">(last4 only), redacting</text>
+    <text x="10" y="85" class="s">logger, role-gated PII</text>
+    <text x="10" y="100" class="s">endpoint, audit log of</text>
+    <text x="10" y="115" class="s">every view.</text>
+    <text x="10" y="138" class="s" style="fill:#1E9E5A;font-weight:600">Layers 2·3·6</text>
+  </g>
+  <g transform="translate(1054,912)">
+    <text x="0" y="12" class="s">Colour key:</text>
+    <rect x="0" y="20" width="12" height="12" fill="#EAF2FB" stroke="#0B4F8A"/><text x="18" y="30" class="s">shared core</text>
+    <rect x="96" y="20" width="12" height="12" fill="#FFF3EC" stroke="#FF6B35"/><text x="114" y="30" class="s">plug-in</text>
+    <rect x="0" y="40" width="12" height="12" fill="#F6F7F9" stroke="#9AA8B6" stroke-dasharray="3 2"/><text x="18" y="50" class="s">mock supplier</text>
+    <rect x="96" y="40" width="12" height="12" fill="#EEF8F2" stroke="#1E9E5A"/><text x="114" y="50" class="s">data / rule</text>
+  </g>
+</svg>
+</main>
+</body>
+</html>

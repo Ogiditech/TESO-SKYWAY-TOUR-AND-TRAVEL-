@@ -1,0 +1,69 @@
+{
+  "rule": "rule4",
+  "name": "disruptions",
+  "at": "2026-12-13T13:22:47.473Z",
+  "fullFlight": {
+    "passengers": 180,
+    "bookings": 64,
+    "linkedHotels": 64,
+    "linkedCars": 64,
+    "wallMs": 908,
+    "rebooked": 64,
+    "refundOffered": 0,
+    "needsHuman": 0,
+    "notified": 64,
+    "shifted": 64,
+    "families": {
+      "together": 64,
+      "split": 0
+    },
+    "maxNotifyLatencyMs": 830,
+    "minNotifyLatencyMs": 241,
+    "newFlightSold": 180,
+    "sseWatchers": 5
+  },
+  "fullFlightReal": {
+    "passengers": 60,
+    "bookings": 30,
+    "wallMs": 2399,
+    "rebooked": 30,
+    "refundOffered": 0,
+    "needsHuman": 0,
+    "shifted": 30,
+    "families": {
+      "together": 30,
+      "split": 0
+    },
+    "maxNotifyLatencyMs": 2381,
+    "minNotifyLatencyMs": 2152
+  },
+  "hotelOverbook": {
+    "outcome": "rebooked",
+    "latencyMs": 13
+  },
+  "carNoStock": {
+    "outcome": "rebooked",
+    "newGroup": "compact",
+    "latencyMs": 18
+  },
+  "cruiseCancel": {
+    "outcome": "rebooked",
+    "latencyMs": 16
+  },
+  "cruiseChange": {
+    "outcome": "refund_offered",
+    "latencyMs": 10
+  },
+  "flightDelay": {
+    "outcomes": {
+      "affected": 3,
+      "processed": 3,
+      "rebooked": 3,
+      "refundOffered": 0,
+      "needsHuman": 0,
+      "notified": 3,
+      "maxNotifyLatencyMs": 23
+    },
+    "latencyMs": 23
+  }
+}

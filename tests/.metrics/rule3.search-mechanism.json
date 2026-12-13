@@ -1,0 +1,107 @@
+{
+  "rule": "rule3",
+  "name": "search-mechanism",
+  "at": "2026-12-13T13:22:22.890Z",
+  "slowSupplier": {
+    "flights": {
+      "slowSupplier": "airline-fa",
+      "firstMs": 2584,
+      "cachedMs": 28,
+      "mergedMs": 33,
+      "partialFirst": true,
+      "partialLater": false
+    },
+    "hotels": {
+      "slowSupplier": "meridia-lux-hotels",
+      "firstMs": 2584,
+      "cachedMs": 26,
+      "mergedMs": 32,
+      "partialFirst": true,
+      "partialLater": false
+    },
+    "cars": {
+      "slowSupplier": "cars.desertrose",
+      "firstMs": 2605,
+      "cachedMs": 9,
+      "mergedMs": 32,
+      "partialFirst": true,
+      "partialLater": false
+    },
+    "cruises": {
+      "slowSupplier": "azure-crescent-cruises",
+      "firstMs": 2607,
+      "cachedMs": 7,
+      "mergedMs": 33,
+      "partialFirst": true,
+      "partialLater": false
+    }
+  },
+  "allSuppliersDown": {
+    "cars": {
+      "ms": 34,
+      "results": 0
+    },
+    "flights": {
+      "ms": 2520,
+      "results": 0
+    },
+    "hotels": {
+      "ms": 2522,
+      "results": 0
+    },
+    "cruises": {
+      "ms": 2524,
+      "results": 0
+    }
+  },
+  "coalescing": {
+    "flights": {
+      "requests": 40,
+      "supplierCalls": 5,
+      "suppliers": 5
+    },
+    "hotels": {
+      "requests": 40,
+      "supplierCalls": 4,
+      "suppliers": 4
+    },
+    "cars": {
+      "requests": 40,
+      "supplierCalls": 2,
+      "suppliers": 4
+    },
+    "cruises": {
+      "requests": 40,
+      "supplierCalls": 3,
+      "suppliers": 3
+    }
+  },
+  "miniSale": {
+    "searches": 800,
+    "wallMs": 5581,
+    "p50": 179,
+    "p95": 2683,
+    "p99": 2892,
+    "max": 3035,
+    "errors": 0,
+    "partial": 393
+  },
+  "rateLimit": {
+    "flights": {
+      "limitedAfter": 61,
+      "retryAfter": "38"
+    },
+    "hotels": {
+      "limitedAfter": 61,
+      "retryAfter": "38"
+    },
+    "cars": {
+      "limitedAfter": 121,
+      "retryAfter": "38"
+    },
+    "cruises": {
+      "limitedAfter": 61,
+      "retryAfter": "38"
+    }
+  }
+}
